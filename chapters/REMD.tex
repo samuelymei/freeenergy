@@ -107,7 +107,7 @@ This can be satisfied by the usual Metropolis criterion:
 
 The high-temperature replicas and the low-temperature replicas work in a collaborative way, in which the former explore phase space while the latter exploit phase space around local minima. The convergence rate is highly correlated to the acceptance ratio of exchange between neighboring replicas.  Kofke found that, for systems with Gaussian energy distributions, the average acceptance ratio is given by\cite{KofkeJCP2002,KofkeJCP2004a,KofkeJCP2004b}
 \begin{equation}
-	\left<\bar{p}_{acc}\right>=\erfc\left[\left(\frac{1}{2}C_v\right)^{1/2}\frac{1-\beta_j/\beta_i}{(1+(\beta_j/\beta_i)^2)^{1/2}}\right],
+	\left<\bar{p}_{acc}\right>=\erfc\left[\left(\frac{1}{2}C_v\right)^{1/2}\frac{1-\beta_j/\beta_i}{(1+(\beta_j/\beta_i)^2)^{1/2}}\right]\quad \text{with } \beta_i > \beta_j,
 \end{equation}
 where $C_v$ is the heat capacity at constant volume and is assumed to be constant in the temperature range between $\beta_i$ and $\beta_j$.
 After long time simulations, all the replicas have arrived at a global equilibrium. In order to calculate the free energy or the ensemble average of an operator $\hat A$ at $T_m$, we can extract all the snapshots that have a temperature $T_m$ from $M$ trajectories, if this temperature was among the $M$ chosen temperatures. However, the optimal way is to use Weighted Histogram Analysis Method in Section~\ref{Sec:FEM:WHAM} or the Multistate Bennett Acceptance Ratio method in Section~\ref{Sec:FEM:MBAR}.  
