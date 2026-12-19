@@ -242,19 +242,19 @@ These weights are chosen so as to minimize the statistical error made on the tot
 \end{equation} 
 Using the standard Lagrange multiplier, minimizing the statistical error
 \begin{equation}
-	C\sum_{i=1}^N p_i^2(\eta) \sigma^2\left[\rho_i^{(u)}(\eta)\right]-\lambda\left(\sum_{i=1}^S p_i(\eta)-1\right).
+	C\sum_{i=1}^S p_i^2(\eta) \sigma^2\left[\rho_i^{(u)}(\eta)\right]-\lambda\left(\sum_{i=1}^S p_i(\eta)-1\right).
 \end{equation}
 with respect to $p_i(\eta)$ leads to
 \begin{align}
-	p_i(\eta)=&\frac{\left(\sigma^2\left[\rho_i^{(u)}(\eta)\right]\right)^{-1}}{\sum_{j=1}^N \left(\sigma^2\left[\rho_j^{(u)}(\eta)\right]\right)^{-1}}\notag\\
-	              =&\frac{e^{-2\beta[W_{i}(\eta)-f_{i}^{(b)}]}\left(\sigma^2\left[\rho_{i}^{(b)}(\eta)\right]\right)^{-1}}{\sum_{j=1}^N e^{-2\beta[W_{j}(\eta)-f_{j}^{(b)}]}\left(\sigma^2\left[\rho_{j}^{(b)}(\eta)\right]\right)^{-1}},
+	p_i(\eta)=&\frac{\left(\sigma^2\left[\rho_i^{(u)}(\eta)\right]\right)^{-1}}{\sum_{j=1}^S \left(\sigma^2\left[\rho_j^{(u)}(\eta)\right]\right)^{-1}}\notag\\
+	              =&\frac{e^{-2\beta[W_{i}(\eta)-f_{i}^{(b)}]}\left(\sigma^2\left[\rho_{i}^{(b)}(\eta)\right]\right)^{-1}}{\sum_{j=1}^S e^{-2\beta[W_{j}(\eta)-f_{j}^{(b)}]}\left(\sigma^2\left[\rho_{j}^{(b)}(\eta)\right]\right)^{-1}},
 \end{align}
 i.e. $p_i(\eta)$ is inversely proportional to $\sigma^2\left[\rho_i^{(u)}(\eta)\right]$.
 The statistical error $\sigma^2\left[\rho_{i}^{(b)}(\eta)\right]$ of the computed histogram $\rho_{i}^{(b)}(\eta)$ may be expressed as
 \begin{equation}
 	\sigma^2\left[\rho_{i}^{(b)}(\eta)\right]=\frac{g_i(\eta)}{N_i\Delta \eta}\overline{\rho_{i}^{(b)}(\eta)},
 \end{equation}
-where $\overline{\rho_{i}^{(b)}(\eta)}$ is the histogram computed from an infinite length simulation, $N_i$ is the number of samples from simulation $i$, $\Delta \eta$ is the resolution of $\rho_{i}^{(b)}(\eta)$, and $g_i(\eta)=\left(1+\frac{\tau_i(\eta)}{\delta t}\right)$ is the statistical inefficiency.
+where $\overline{\rho_{i}^{(b)}(\eta)}$ is the histogram computed from an infinite length simulation, $N_i$ is the number of samples from simulation $i$, $\Delta \eta$ is the resolution of $\rho_{i}^{(b)}(\eta)$, and $g_i(\eta)=\left(1+\frac{2\tau_i(\eta)}{\delta t}\right)$ is the statistical inefficiency.
 
 Replacing $\rho_i^{(u)}(\eta)$ with $\rho_0(\eta)$ and $\rho_i^{(b)}(\eta)$ with $\overline{\rho_i^{(b)}(\eta)}$ in Eq.~\ref{Eq:FEM:WHAM:unbias}, it gives an estimate of $\overline{\rho_i^{(b)}(\eta)}$, i.e.
 \begin{equation}
@@ -283,12 +283,12 @@ Until now, the treatment assumes that the free energy parameters ${f_{i}^{(b)}}$
 \begin{align}
 e^{-\beta f_{i}^{(b)}}=&\int e^{-\beta U_{i}^{(b)}(\eta) } \diff\eta \notag\\
 =&Q_0\int \rho_{0}(\eta) e^{-\beta W_{i}(\eta)} \diff\eta \notag\\
-=&C \int \frac{\sum_{i=1}^{S}N_{i}\rho_{i}^{(b)}(\eta)}{\sum_{k=1}^{S}N_{k}e^{-\beta[W_{k}(\eta)-f_{k}^{(b)}]}}e^{-\beta W_{i}(\eta)}  \diff\eta \notag\\
-=&C\sum_{i=1}^{S} \sum_{l=1}^{N_{i}} \frac{e^{-\beta W_{i}(\eta_{i,l})} }{\sum_{k=1}^{S}N_{k}e^{-\beta[W_{k}(\eta_{i,l})-f_{k}^{(b)}]}},
+=&C \int \frac{\sum_{j=1}^{S}N_{j}\rho_{j}^{(b)}(\eta)}{\sum_{k=1}^{S}N_{k}e^{-\beta[W_{k}(\eta)-f_{k}^{(b)}]}}e^{-\beta W_{i}(\eta)}  \diff\eta \notag\\
+=&C\sum_{j=1}^{S} \sum_{l=1}^{N_{j}} \frac{e^{-\beta W_{i}(\eta_{j,l})} }{\sum_{k=1}^{S}N_{k}e^{-\beta[W_{k}(\eta_{j,l})-f_{k}^{(b)}]}},
 \label{Eq:FEM:WHAM:fi01}
 \end{align}
 where $Q_0$ is the irrelevant unbiased partition function.
-The set of parameters ${f_{i}^{(b)}}$ appear on both sides of Eq.~\ref{Eq:FEM:WHAM:fi01}, which must be solved iteratively with an initial guess of ${f_{i}^{(b)}}$ until convergence is reached. The unbiased free energy can be calculated via Eq.~\ref{Eq:FEM:WHAM:fi01} with $W$ set to 0.
+The set of parameters ${f_{i}^{(b)}}$ appear on both sides of Eq.~\ref{Eq:FEM:WHAM:fi01}, which must be solved iteratively with an initial guess of ${f_{i}^{(b)}}$ until convergence is reached. The unbiased free energy can be calculated via Eq.~\ref{Eq:FEM:WHAM:fi01} with $W$ set to 0, and the unbiased free energy profile can be calculated via $f_0(\eta)=-\beta^{-1}\ln\rho_0(\eta)+\text{const}$ with $\rho_0(\eta)$ calculated from Eq.~\ref{Eq:FEM:WHAM:unbias02}.
 The constant $C$ in Eq.~\ref{Eq:FEM:WHAM:unbias02} is irrelevant, which only causes a constant shift to the free energy profiles. To get rid of it, one may subtract the offset constant $f_{0}(\eta_{1})$ from all the $f_{0}(\eta_{j})$.  
 
 \subsubsection{Weighted Histogram Analysis Method From Maximum Likelihood}
@@ -345,7 +345,7 @@ where $N_k$ is the total number of counts in the $k$th histogram. This is equiva
 
 \subsubsection{Binless Weighted Histogram Analysis Method\label{Sec:FEM:WHAM_BINLESS}}
 The following derivation quite follows Ref.~\cite{TanJCP2012}.
-Let us start with the definition of a generalized energy function $u$ and its corresponding coefficient $\theta$. For instance, for canonical ensemble, $u=U(x)$ is the potential energy function, and $\theta=\beta$ is the inverse temperature. For isothermal grand-canonical ensemble, $u=(U(x),N)$, and $\theta=(\beta,\beta\mu)$, in which $N$ is the number of particles and $\mu$ is the chemical potential. For temperature replica exchange molecular dynamics, $u=U(x)$ and $\theta_k=\beta_k$ for the $k$th replica. For umbrella sampling, $u=(U_0(x),\omega_1(x),\omega_2(x),\dots,\omega_d(x))$, where $U_0(x)$ is the unbiased Hamiltonian and $\omega_k(x)$ is the biasing potential in window $k$. Correspondingly, $\theta_k=(\beta,0,\dots,0,\beta,0,\dots,0)$, in which all the elements are zero except for the first and the $(k+1)$th element.
+Let us start with the definition of a generalized energy function $u$ and its corresponding coefficient $\theta$. For instance, for canonical ensemble, $u=U(x)$ is the potential energy function, and $\theta=\beta$ is the inverse temperature. For isothermal grand-canonical ensemble, $u=(U(x),N)$, and $\theta=(\beta,-\beta\mu)$, in which $N$ is the number of particles and $\mu$ is the chemical potential. For temperature replica exchange molecular dynamics, $u=U(x)$ and $\theta_k=\beta_k$ for the $k$th replica. For umbrella sampling, $u=(U_0(x),\omega_1(x),\omega_2(x),\dots,\omega_d(x))$, where $U_0(x)$ is the unbiased Hamiltonian and $\omega_k(x)$ is the biasing potential in window $k$. Correspondingly, $\theta_k=(\beta,0,\dots,0,\beta,0,\dots,0)$, in which all the elements are zero except for the first and the $(k+1)$th element.
 
 Assume that simulations are conducted at $m$ coefficient vectors $\theta_r\, (r=1,\dots,m)$ and with the same energy vector $u(x)$. (Note that in this notation the dimensionality, $d$, of the $\theta$ and $u$ vectors and the number of simulations, $m$, are, in general, distinct. For instance, for temperature replica exchange molecular dynamics as shown above, $d=1$, while $m$ is the number of replicas.) Denoted by $\{x_{ji}: i=1,\dots,n_j\}$ the set of configurations of size $n_j$ from the the $j$th simulation, and denoted by $u_{ji}=u(x_{ji})$ the corresponding generalized energy vectors. The total sample size is $n=\sum_{j=1}^m n_j$. Now, consider a generalized ensemble whose Boltzmann probability density function is
 \begin{equation}
@@ -408,7 +408,7 @@ and
 \begin{equation}
     G_{ji}=\frac{1}{\sum_{r=1}^m n_r\hat{Z}_{\theta_r}^{-1}e^{-\theta_r^\mathrm{T}u_{ji}^b}}
 \end{equation}
-is the $\theta$-dependent component of the WHAM weight $F_{ji}(\theta)$ for each observation.
+is the component independent of the target parameter $\theta$ of the WHAM weight $F_{ji}(\theta)$ for each observation.
 
 Equation~\ref{Eq:FEM:WHAM:WHAMhu2} states that the expectation value of any observable can be obtained by attaching a statistical weight $F_{ji}(\theta)$ to each observation $u_{ji}$ which depends on the bin to which it is assigned. An obvious simplification is to express the WHAM estimate of $\langle h\rangle_\theta$ and the WHAM weights (Eq.~\ref{Eq:FEM:WHAM:sampleW}) in terms of the actual observation $u_{ji}$ rather than their closest bin representative $u_{ji}^b$.
 
@@ -485,7 +485,7 @@ for a continuous system or
 \end{equation}
 for a discrete representation. 
 
-Collected in $M$ simulations at inverse temperatures $\beta_1,\dots,\beta_M$ with sample sizes $N_1,\dots,N_M$, respectively, the complete data set can be written as $D=\left\{\left(\beta_i,E_{i1},\dots,E_{iN}\right),i=1,\dots,M\right\}$. The $j$th sample in the $i$th simulation has a probability
+Collected in $M$ simulations at inverse temperatures $\beta_1,\dots,\beta_M$ with sample sizes $N_1,\dots,N_M$, respectively, the complete data set can be written as $D=\left\{\left(\beta_i,E_{i1},\dots,E_{iN_i}\right),i=1,\dots,M\right\}$. The $j$th sample in the $i$th simulation has a probability
 \begin{equation}
     p(E(x_{ij})|\beta_i)=g(E(x_{ij}))e^{-\beta_{i}E(x_{ij})}/Z(\beta_i).
 \end{equation}
@@ -553,7 +553,7 @@ by noting that
      &\int_0^\infty\cdots\int_0^\infty \diff t_1\cdots\diff t_M\prod_it_i^{N_i-1}\prod_{k,i}e^{-g_kt_iq_{ki}}\notag\\
     =&\int_0^\infty\cdots\int_0^\infty \diff t_1\cdots\diff t_M \prod_it_i^{N_i-1}\prod_i e^{-t_i\sum\limits_k g_kq_{ki}}\notag\\
     =&\prod_i \int_0^\infty \diff t_i t_i^{N_i-1}e^{-t_i\sum\limits_k g_kq_{ki}}\notag\\
-    =&\prod_i (N_i-1)!\left(\sum_k g_kq_{ki}\right)^{N_i}.
+    =&\prod_i (N_i-1)!\left(\sum_k g_kq_{ki}\right)^{-N_i}.
 \end{align}
 The conditional posterior probabilities for $g$ and $t$ can be drawn from Gibbs sampling iteratively via
 \begin{subequations}
@@ -562,14 +562,14 @@ The conditional posterior probabilities for $g$ and $t$ can be drawn from Gibbs 
 	p(g_k|t,D,\alpha)&=&G(H_k+\alpha/K,\sum_it_iq_{ki})
 \end{eqnarray}
 \end{subequations}
-where $G(a,b)$ denotes the Gamma distribution with shape parameter $a$ and scale parameter $b$. After each iteration, the density of states is normalized. The conditional expectations are
+where $G(a,b)$ denotes the Gamma distribution with shape parameter $a$ and rate parameter $b$. After each iteration, the density of states is normalized. The conditional expectations are
 \begin{equation}
     \left<t_i|g\right>=\frac{N_i}{\sum_k g_kq_{ki}}=\frac{N_i}{Z_i}\quad \text{and} \quad \left<g_k|t\right>=\frac{H_k+\alpha/K}{\sum_it_iq_{ki}}.
 \end{equation}
 
 The auxiliary function $t_i$ is inversely proportional to the partition function of the corresponding ensemble. Therefore, $f_i=\log t_i$ is an analog of the free energy. Replacing $t_i$ with $f_i$ results in the augmented distribution of the density of states and free energies $p(g,f|D,\alpha)$, which follows
 \begin{equation}
-    p(g,f|D,\alpha)\propto \left(\prod_{k=1}^Kg_k^{H_k+\alpha/K-1}\right)\left(\prod_i e^{N_if_i-f_i}\right)\prod_{k,i}e^{-g_kq_{ki}e^{f_i}}.
+    p(g,f|D,\alpha)\propto \left(\prod_{k=1}^Kg_k^{H_k+\alpha/K-1}\right)\left(\prod_i e^{N_if_i}\right)\prod_{k,i}e^{-g_kq_{ki}e^{f_i}}.
 \end{equation}
 By integrating over the density of states, the posterior probability of the free energies satisfies
 \begin{align}
