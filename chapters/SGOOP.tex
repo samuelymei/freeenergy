@@ -4,7 +4,7 @@ Spectral Gap Optimization of Order Parameters (SGOOP) was proposed by Tiwary and
 
 With a set of order parameters $\left\{\Theta\right\}$, a trial CV is defined as $f(\Theta)$. This CV can be multidimensional. The CV is then discretized in grids labeled by $n$. For a fixed $\Delta t$, the instantaneous probability $p_n(t)$ follows the master equation
 \begin{equation}
-	\frac{\Delta p_n(t)}{\Delta t}=\sum_m k_{mn} p_m(t)-\sum_m k_{nm} p_n(t)=\sum_m \mathbf{K}_{nm}p_m(t),
+	\frac{\Delta p_n(t)}{\Delta t}=\sum_{m\neq n} k_{mn} p_m(t)-\sum_{m\neq n} k_{nm} p_n(t)=\sum_m \mathbf{K}_{nm}p_m(t),
 \end{equation} 
 where $k_{nm}$ is the rate of transition from grid $n$ to $m$ per unit time, $\mathbf{K}_{nm}=k_{mn}$ and
 \begin{equation}
@@ -12,7 +12,7 @@ where $k_{nm}$ is the rate of transition from grid $n$ to $m$ per unit time, $\m
 \end{equation}
 If the dynamics of $f(\Theta)$ is Markovian, the transition probability matrix $\boldsymbol{\Omega}$ is given for small $\Delta t$ by the following
 \begin{equation}
-	\boldsymbol{\Omega}=\exp{(\mathbf{K}\Delta t)}\approx \mathbf{I}-\mathbf{K}\Delta t.
+	\boldsymbol{\Omega}=\exp{(\mathbf{K}\Delta t)}\approx \mathbf{I}+\mathbf{K}\Delta t.
 \end{equation}
 Maximum caliber approach defines an entropy $S$ as a functional of the probabilities of micropaths as
 \begin{equation}

@@ -57,7 +57,7 @@ In the second step, this new set of images are redistributed along the string us
 \begin{equation}
 	s_0^w=0,\quad s_i^w=s_{i-1}^w+W_{i-(1/2)}|\boldsymbol{\varphi}_i^\ast-\boldsymbol{\varphi}_{i-1}^\ast|,\quad i=1,2,\dots,N.
 \end{equation}
-Here $W_{i-(1/2)}=W(V_{i+1/2})$ and $V_{i+1/2}$ is the average of the potential energy at $\boldsymbol{\varphi}_{i-1}^\ast$ and $\boldsymbol{\varphi}_{i}^\ast$. The weight function $W(z)$ is some positive, increasing function of $z\in \mathbb{R}$. The mesh $\{\alpha_i^\ast\}$ is obtained by normalizing $\{s_i^w\}:\,\alpha_i^\ast=s_i^w/s_N^w$. The new points $\boldsymbol{\varphi}_i$ on $\alpha_i=i/N$ are then calculated by cubic spline interpolation across the points $\{\boldsymbol{\varphi}_i^\ast,\,i=0,\dots,N\}$.
+Here $W_{i-(1/2)}=W(V_{i-1/2})$ and $V_{i-1/2}$ is the average of the potential energy at $\boldsymbol{\varphi}_{i-1}^\ast$ and $\boldsymbol{\varphi}_{i}^\ast$. The weight function $W(z)$ is some positive, increasing function of $z\in \mathbb{R}$. The mesh $\{\alpha_i^\ast\}$ is obtained by normalizing $\{s_i^w\}:\,\alpha_i^\ast=s_i^w/s_N^w$. The new points $\boldsymbol{\varphi}_i$ on $\alpha_i=i/N$ are then calculated by cubic spline interpolation across the points $\{\boldsymbol{\varphi}_i^\ast,\,i=0,\dots,N\}$.
 
 Once the new points $\{\boldsymbol{\varphi}_i^{n+1},\,i=0,\dots,N\}$ are calculated, the algorithm goes back to step 1 and iterates until convergence.
 
@@ -122,7 +122,7 @@ In this implementation, constrained molecular dynamics must be carried out for t
 	
 	\item Compute the running average of each $\mathbf{x}_\alpha^n$,
 	\begin{equation}
-	    \bar{\mathbf{x}}_\alpha^n=\frac{1}{n}\sum_{n^\prime=0}^{n}\mathbf{x}_\alpha^{n^\prime}.
+	    \bar{\mathbf{x}}_\alpha^n=\frac{1}{n+1}\sum_{n^\prime=0}^{n}\mathbf{x}_\alpha^{n^\prime}.
 	\end{equation}
 	
 	\item Update each image along the string toward the running average $\bar{\mathbf{x}}_\alpha^n$ while keeping the string smooth. To do so use
