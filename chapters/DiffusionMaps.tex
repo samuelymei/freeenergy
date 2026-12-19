@@ -58,7 +58,7 @@ It can be seen from the above that $P^t_{ij}$ sum all paths of length $t$ from p
 With the global geometric structure of a data set uncovered by the diffusion process described above, a diffusion metric can be defined for this structure. The metric measures the similarity of two points in the observed space as the connectivity between them, and is defined as
 \begin{align}
 	D_t(x_i,x_j)^2=&\sum_{u\in X}|p_t(x_i,u)-p_t(x_j,u)|^2\notag\\
-	              =&\sum_k |P_{ik}^t-P_{kj}^t|^2.
+	              =&\sum_k |P_{ik}^t-P_{jk}^t|^2.
 \end{align}
 $D_t(x_i,x_j)^2$ is known as the diffusion distance between point $x_i$ and $x_j$. In order to have a small diffusion distance between two points, there should be many high probability paths of length $t$ linking these two points. Since it sums over all possible paths, this algorithm is robust to noise perturbation. Besides, the path probabilities between $x_i$, $u$ and $u$, $x_j$ must be roughly equal. This happens when both $x_i$ and $x_j$ are well connected via $u$. However, calculating diffusion distances is computational expensive. Therefore, it is convenient to map data points into a Euclidean space, in which the diffusion distance becomes the Euclidean distance in this new diffusion space. 
 
@@ -74,7 +74,7 @@ Diffusion maps maps coordinates between data and diffusion space by reorganizing
 the Euclidean distance between two mapped points, $y_i$ and $y_j$, is
 \begin{align}
 	\lVert y_i-y_j\rVert_E^2=&\sum_{u\in X} |p_t(x_i,u)-p_t(x_j,u)|^2\notag\\
-	                        =&\sum_k |P_{ik}^t-P_{kj}^t|^2\notag\\
+	                        =&\sum_k |P_{ik}^t-P_{jk}^t|^2\notag\\
 	                        =&D_t(x_i,x_j)^2.
 \end{align}
 However, this is not a good mapping for dimension reduction, and we must transform this mapping into a new coordinate system. As said above, $P$ is non-symmetric. Let its left and right eigenvectors be $\left\{e_k\right\}$ and $\left\{v_k\right\}$ and the eigenvalues $\left\{\lambda_k\right\}$. The eigen decomposition
