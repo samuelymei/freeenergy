@@ -24,7 +24,7 @@ In the AWH algorithm, $f_m$ is updated in an iterative way. The whole procedure 
 	\item Perform $N_x$ updates of the configurations $x$ at fixed parameter value $\lambda_m$,
 	\item Perform a parameter move $m \to m^\prime$ using the Gibbs sampler using
 	\begin{equation}
-		w_{m^\prime m}(x)=P(m^\prime|x)=\frac{e^{-E_{m^\prime}(x)-f_{m^\prime}}}{\sum\limits_{k\in \mathcal{M}}e^{E_k(x)-f_k}},
+		w_{m^\prime m}(x)=P(m^\prime|x)=\frac{e^{f_{m^\prime}-E_{m^\prime}(x)}}{\sum\limits_{k\in \mathcal{M}}e^{f_k-E_k(x)}},
 	\end{equation}
     which is independent of $m$. Therefore, the subscript $m$ can be omitted, and we denote it as $w_{m^\prime}$. 
     \item Update the weight histogram using
