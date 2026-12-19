@@ -42,7 +42,7 @@ However, the partition functions $Q_k$'s are unknown. Therefore, the desired dis
 	\item Select a sequence of $\left\{\beta_k, k=1, \dots, N\right\}$ that cover the desired range of temperature.
 	\item With a set of initial guess, $n_k(0)$, for $\left\{n_k, k=1, \dots, N\right\}$, a molecular dynamics simulation using force
 	$$
-	F_b=\frac{\sum_k \beta^{\prime} n_k e^{-\beta_k U}}{\beta \sum_k n_k e^{-\beta_k U}} F
+	F_b=\frac{\sum_k \beta_k n_k e^{-\beta_k U}}{\beta \sum_k n_k e^{-\beta_k U}} F
 	$$
 	is conducted.
 	\item $P_k$'s and thus $p_k$'s are calculated from the trajectory, and a new set of $\left\{n_k(1), k=1, \dots, N\right\}$ are obtained from $n_k(1)=n_k(0) p_k^0 / p_k$, followed by normalization.
