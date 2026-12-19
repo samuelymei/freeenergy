@@ -25,7 +25,7 @@ Suppose we are studying a transition process between two states such as conversi
 
 Sometimes, we are interested in not only these two dominant states but also the whole pathway. Usually, we define a reaction coordinate $\xi$, including one or more collective variables (CVs), which can distinguish the two minima and characterize the free-energy pathway. Then we want to know the free-energy change along the reaction coordinate, $\xi$. It should be noted that choosing a suitable set of CVs is nontrivial for most cases.\cite{LeitoldJCP2020} A CV can be either a real coordinate such as the difference of bond lengths in, for example, an $S_N2$ reaction, or a thermodynamics coupling parameter ($\lambda$) that defines an unphysical path. If we run a simulation with the reaction coordinate set to a local maximum, i.e. the system being the transition state, the system will quickly roll back to the ``reactant'' or the ``product'' state in order to reduce the free energy. The consequence is that phase space outside the ``reactant'' and ``product'' regions cannot be sampled sufficiently to yield accurate free energy profile in a brute force simulation. In order to enhance the exploration in these regions, we can added a bias potential $\Delta V(\xi)$ into the system, guaranteeing
 \begin{equation}
-	\forall \xi_{1} \; \mathrm{and} \; \xi_{2}, \left [ U(\xi_{1}) + \Delta V(\xi_{1}) \right ]  - \left [ U(\xi_{2}) + \Delta V(\xi_{2}) \right ] < k_BT
+	\forall \xi_{1} \; \mathrm{and} \; \xi_{2}, \left| \left [ U(\xi_{1}) + \Delta V(\xi_{1}) \right ]  - \left [ U(\xi_{2}) + \Delta V(\xi_{2}) \right ] \right| < k_BT
 \end{equation}
 then the free-energy surface can be explored within the timescale amenable to MD simulations. $\Delta V(\xi)$ is called the ``umbrella potential''.
 
@@ -35,7 +35,7 @@ However, as the free-energy surface is usually not known \textit{a priori}, it i
 \end{equation}
 The strengths of the biases should be strong enough to maintain the system in the vicinity of where you are interested in, and also should be weak enough that the system can have significant overlap between two adjacent windows. At the same time, the windows should be small enough to guarantee in each window,
 \begin{equation}
-	\forall \xi_{1} \; \mathrm{and} \; \xi_{2}, \left [ U(\xi_{1}) + \Delta U_i(\xi_{1}) \right ]  - \left [ U(\xi_{2}) + \Delta U_i(\xi_{2}) \right ] < k_BT
+	\forall \xi_{1} \; \mathrm{and} \; \xi_{2}, \left|  \left [ U(\xi_{1}) + \Delta U_i(\xi_{1}) \right ]  - \left [ U(\xi_{2}) + \Delta U_i(\xi_{2}) \right ] \right|< k_BT
 \end{equation}
 After all the simulations, the (biased) distribution of the samples in the whole region should be as flat as possible. Ensemble average under $U_0$ can be calculated from the ensembles generated under the biased Hamiltonians $U$ via
 \begin{align}
