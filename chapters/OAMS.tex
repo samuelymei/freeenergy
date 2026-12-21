@@ -29,7 +29,7 @@ Therefore,
 
 The marginal distribution of $L$ is
 \begin{equation}
-    p(L=j;\xi)=\sum_{j=1}^{m}p(j,x;\xi)=\frac{\pi_je^{\xi_j-\xi_j^\ast}}{\sum_{l=1}^m\pi_l e^{\xi_l-\xi_l^\ast}},\quad j=1,\dots,m.
+    p(L=j;\xi)=\frac{\pi_je^{\xi_j-\xi_j^\ast}}{\sum_{l=1}^m\pi_l e^{\xi_l-\xi_l^\ast}},\quad j=1,\dots,m.
 \end{equation}
 The marginal distribution of $X$ is
 \begin{equation}
@@ -77,14 +77,14 @@ It can be seen from Eq.~\ref{eq:ES:OAMS:pjx} that if we choose $\xi=\xi^\ast$, w
 \begin{equation}
     P(L=j;\xi)=\pi_j,
 \end{equation}
-which is the optimum condition. However, $\xi^\ast$ is unknown \textit{a priori}. If we are unlucky by choosing $\xi$ not close to $\xi^\ast$, then the marginal probability of one label $j$ may be orders of magnitude smaller than those of other labels, indicating that $P_j$ is not adequately sampled. Motivated by the Wang--Landau algorithm, the self-adjusted mixture sampling method was proposed. Let $\xi^{(0)}$ be some initial choice of $\xi$, for example, the $m\time 1$ vector of zeros. Denote by $\xi^{(t)}=(\xi_1^{(t)},\dots,\xi_m^{(t)})^T$ a choice of $\xi$ at iteration $t$.
+which is the optimum condition. However, $\xi^\ast$ is unknown \textit{a priori}. If we are unlucky by choosing $\xi$ not close to $\xi^\ast$, then the marginal probability of one label $j$ may be orders of magnitude smaller than those of other labels, indicating that $P_j$ is not adequately sampled. Motivated by the Wang--Landau algorithm, the self-adjusted mixture sampling method was proposed. Let $\xi^{(0)}$ be some initial choice of $\xi$, for example, the $m\times 1$ vector of zeros. Denote by $\xi^{(t)}=(\xi_1^{(t)},\dots,\xi_m^{(t)})^T$ a choice of $\xi$ at iteration $t$.
 
 \textit{Stochastic approximation Monte Carlo (SAMC)}:
 \begin{enumerate}
 	\item \textit{Local jump and Markov move}: same as local-jump labeled mixture sampling.
-	\item \textit{Free energy update}: set $\delta^{(t)}=(1\{L_t=1\},\dots,\textcolor{red}{q}\{L_t=m\})^T$ and
+	\item \textit{Free energy update}: set $\delta^{(t)}=(1\{L_t=1\},\dots,1\{L_t=m\})^T$ and
 	\begin{equation*}
-	    \xi^{t-\frac12}=\xi^{t-1}+\gamma_t(\delta^{(t)}-\pi),\quad \xi^{(t)}=\xi^{(t-\frac12)}-\xi_1^{t-\frac12},
+	    \xi^{t-\frac12}=\xi^{t-1}+\gamma_t(\pi - \delta^{(t)}),\quad \xi^{(t)}=\xi^{(t-\frac12)}-\xi_1^{t-\frac12},
 	\end{equation*}
 	where $\xi_1^{(t-\frac12)}$ is the first element of $\xi^{(t-\frac12)}$ and $\gamma_t=t_0/\max(t_0,t)$ for some fixed value $t_0>1$.
 \end{enumerate}

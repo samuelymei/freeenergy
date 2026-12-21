@@ -24,7 +24,7 @@ First, we take a particular parametrization of the curve $\gamma:\gamma=\{\bolds
 
 The string method evolves the curve via
 \begin{equation}
-    \dot{\boldsymbol{\varphi}}=\nabla V(\boldsymbol{\varphi})+\bar{\lambda}\hat{\tau},
+    \dot{\boldsymbol{\varphi}}=-\nabla V(\boldsymbol{\varphi})+\bar{\lambda}\hat{\tau},
     \label{Eq:ES:string:ZTS:evolving}
 \end{equation}
 where $\bar{\lambda}(\alpha,t)\hat{\tau}(\alpha,t)$ is a Lagrange multiplier term for the purpose of enforcing the particular parametrization of the string. The string is discretized into a number of images $\{\boldsymbol{\varphi}_i(t),i=0,1,\dots,N\}$. The images along the string are evolved by iterating upon the following two-step procedure based on time splitting of the terms at the right hand side of Eq.~\ref{Eq:ES:string:ZTS:evolving}.
@@ -70,11 +70,11 @@ Each realization evolves by
 \end{equation}
 Here $\hat{t}=\boldsymbol{\varphi}_\alpha/|\boldsymbol{\varphi}_\alpha|$ is the unit tangent vector along $\boldsymbol{\varphi}$ and $a^\perp=a-(\hat{t}\cdot a)\hat{t}$ is the projection of the vector $a$ in the hyperplane normal to the string $\boldsymbol{\varphi}(\alpha)$ denoted here by $S(\alpha)$. $\eta^\omega$ is a white noise which covariance
 \begin{equation}
-	\left<\eta_j^{\omega}(\alpha,t)\eta_k^\omega(\alpha^\prime,0)\right> =
-	\begin{cases}
-		2k_BT\delta_{jk}\delta{t}       & \quad \text{if } \alpha=\alpha^\prime\\
-		0                               & \quad \text{otherwise}
-	\end{cases}
+	\left\langle
+	\eta_j^\omega(\alpha,t)\eta_k^\omega(\alpha',t')
+	\right\rangle
+	=2k_BT\,\delta_{jk}\,
+	\delta(\alpha-\alpha')\delta(t-t').
 \end{equation}
 The scalar field $r\equiv r(\alpha,t)$ is a Lagrange multiplier term to preserve some particular parametrization of the string $\boldsymbol{\varphi}$ chosen beforehand, for instance the equal arc length or equal energy-weighted arc length.
 
@@ -90,7 +90,7 @@ The width of the effective transition tube itself can be characterized by a few 
 \begin{equation}
 	R^2(\alpha)=\lambda Z^{-1}(\alpha)\int_{S(\alpha)}|\mathbf{q}-\boldsymbol{\varphi}(\alpha)|^2e^{-\beta V(\mathbf{q})}\diff\sigma,
 \end{equation}
-where $\lambda$ is a number of order unity. The integral of $\rho(\mathbf{q},\alpha)$ in the ball of radius $R(\alpha)$ centered around $\rho(\alpha)$ gives the probability that a dynamical trajectory involved in the transition event crosses the plane $S(\alpha)$ within this ball.
+where $\lambda$ is a number of order unity. The integral of $\rho(\mathbf{q},\alpha)$ in the ball of radius $R(\alpha)$ centered around $\boldsymbol{\varphi}(\alpha)$ gives the probability that a dynamical trajectory involved in the transition event crosses the plane $S(\alpha)$ within this ball.
 
 The free energy is given by
 \begin{equation}
@@ -98,10 +98,12 @@ The free energy is given by
 \end{equation}
 Using thermodynamic integration, the free energy difference between $\alpha_1$ and $\alpha_2$ becomes
 \begin{equation}
-	F(\alpha_2)-F(\alpha_1)=\int_{\alpha_1}^{\alpha_2}\left<(\hat{t}\cdot\nabla V)((\hat{t}\cdot\boldsymbol{\varphi})_\alpha-\hat{t}\cdot\boldsymbol{\varphi})\right>\diff\alpha.
+%	F(\alpha_2)-F(\alpha_1)=\int_{\alpha_1}^{\alpha_2}\left<(\hat{t}\cdot\nabla V)((\hat{t}\cdot\boldsymbol{\varphi})_\alpha-\hat{t}\cdot\boldsymbol{\varphi})\right>\diff\alpha.
+	F(\alpha_2)-F(\alpha_1) =\int_{\alpha_1}^{\alpha_2}
+	\left\langle (\hat{t}\cdot\nabla V) \left[	\hat{t}\cdot\boldsymbol{\varphi}_\alpha -\hat{t}_\alpha\cdot (\mathbf{q}-\boldsymbol{\varphi}) \right] \right\rangle_{S(\alpha)} \diff\alpha .
 \end{equation}
 
-In this implementation, constrained molecular dynamics must be carried out for the calculations of ensemble averages over $S_{\alpha}$, which is usually difficult. In 2009, Vanden-Eijnden and Venturoli updated this FTS algorithm by replacing the hyperplanes perpendicular to the string with Voronoi cells.\cite{Vanden-EijndenJCP2009} This new algorithm begins with an initial set of images, $\boldsymbol{\varphi}_\alpha^0$ with $\alpha=0,\dots,N$ with equal arc length, i.e. $|\boldsymbol{\varphi}_{\alpha+1}^0-\boldsymbol{\varphi}_{\alpha}^0|=|\boldsymbol{\varphi}_{\alpha}^0-\boldsymbol{\varphi}_{\alpha-1}^0|$ for all $\alpha=1,\dots,N-1$. Each image is associated with a replica of the original system, $\mathbf{x}_\alpha^0$, ($\boldsymbol{\varphi}(\mathbf{x}_\alpha^0)=\boldsymbol{\varphi}_{\alpha}^0$). Then the positions of these systems are updated iteratively for $n\ge0$ upon the following steps:
+In this implementation, constrained molecular dynamics must be carried out for the calculations of ensemble averages over $S(\alpha)$, which is usually difficult. In 2009, Vanden-Eijnden and Venturoli updated this FTS algorithm by replacing the hyperplanes perpendicular to the string with Voronoi cells.\cite{Vanden-EijndenJCP2009} This new algorithm begins with an initial set of images, $\boldsymbol{\varphi}_\alpha^0$ with $\alpha=0,\dots,N$ with equal arc length, i.e. $|\boldsymbol{\varphi}_{\alpha+1}^0-\boldsymbol{\varphi}_{\alpha}^0|=|\boldsymbol{\varphi}_{\alpha}^0-\boldsymbol{\varphi}_{\alpha-1}^0|$ for all $\alpha=1,\dots,N-1$. Each image is associated with a replica of the original system, $\mathbf{x}_\alpha^0$, ($\boldsymbol{\varphi}(\mathbf{x}_\alpha^0)=\boldsymbol{\varphi}_{\alpha}^0$). Then the positions of these systems are updated iteratively for $n\ge0$ upon the following steps:
 \begin{enumerate}
 	\item Update $\mathbf{x}_\alpha^n$ with a reflecting boundary condition at the boundary of the Voronio cell associated with the image $\boldsymbol{\varphi}_\alpha^n$ via, for example,
 	\begin{equation}

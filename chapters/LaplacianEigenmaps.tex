@@ -29,7 +29,7 @@ Justification for the process above is that the points connected on the graph sh
 \begin{equation}
 	\sum_{i,j\in E}(\mathbf{y_i}-\mathbf{y}_j)^2W_{ij}
 \end{equation}
-with respect to $\mathbf{y}_1, \dots, \mathbf{y}_n$ subject to appropriate constraints. It means that when $W_{ij}$ is large, $\mathbf{x}_i$ and $\mathbf{x}_j$ are very close to each other. Then, $\mathbf{y}_i$ and $\mathbf{y}_j$ must still be close. On the contrary, when $W_{ij}$ is small, meaning that $\mathbf{x}_i$ and $\mathbf{x}_j$ are far away from each other, then there is much flexibility in putting $\mathbf{y}_i$ and $\mathbf{y}_j$ on the line. For any $\mathbf{y}$, we have
+with respect to $\mathbf{y}_1, \dots, \mathbf{y}_k$ subject to appropriate constraints. It means that when $W_{ij}$ is large, $\mathbf{x}_i$ and $\mathbf{x}_j$ are very close to each other. Then, $\mathbf{y}_i$ and $\mathbf{y}_j$ must still be close. On the contrary, when $W_{ij}$ is small, meaning that $\mathbf{x}_i$ and $\mathbf{x}_j$ are far away from each other, then there is much flexibility in putting $\mathbf{y}_i$ and $\mathbf{y}_j$ on the line. For any $\mathbf{y}$, we have
 \begin{align}
 	\frac{1}{2}\sum_{i,j\in E}(\mathbf{y}_i-\mathbf{y}_j)^2 W_{ij}=&\frac{1}{2}\sum_{i,j\in E}(\mathbf{y}_i^2+\mathbf{y}_j^2-2\mathbf{y}_i\mathbf{y}_j)W_{ij}\notag\\
 	=&\frac{1}{2}\sum_{i}\mathbf{y}_i^2\sum_j W_{ij}+\frac{1}{2}\sum_j \mathbf{y}_j^2\sum_i W_{ij}-\sum_{i,j\in E}\mathbf{y}_i\mathbf{y}_j W_{ij}\notag\\
@@ -54,8 +54,16 @@ Since All the rows (and columns) sum to 0, it is easy to see that $\mathbf{y}=\m
 	\mathbf{y}_{opt}=\operatorname*{arg\,min}\limits_{\substack{\mathbf{y}\\\mathbf{y}^{\operatorname{T}}D\mathbf{y}=1\\\mathbf{y}^{\operatorname{T}}D\mathbf{1}=0}} \mathbf{y}^{\operatorname{T}}L\mathbf{y}.
 \end{equation}
 
-Thus, the solution $\mathbf{y}_{opt}$ is now given by the eigenvector with smallest non-zero eigenvalue. More generally, the embedding of the graph into $\mathbb{R}^m $ ($m>1$) is given by the $m\times k$ matrix $Y=\left[\mathbf{y}_1\,\mathbf{y}_2\cdots \mathbf{y}_k\right]$. It reduces to
+Thus, the solution $\mathbf{y}_{opt}$ is now given by the eigenvector with smallest non-zero eigenvalue. More generally, let \(m>1\) be the number of retained modes. The embedding of the graph into \(\mathbb{R}^m\) is represented by the \(m\times k\) matrix
 \begin{equation}
-	Y_{opt}=\operatorname*{arg\,min}\limits_{\substack{Y\\YDY^{\operatorname{T}}=I}} \operatorname{tr}{\left(YLY^{\operatorname{T}}\right)}.
-\end{equation} 
-The constraint is used to prevent a collapse onto a subspace of fewer than $m-1$ dimensions.
+	Y=\begin{bmatrix}
+		\mathbf{y}_1^{\operatorname{T}}\\
+		\vdots\\
+		\mathbf{y}_m^{\operatorname{T}}
+	\end{bmatrix},
+\end{equation}
+whose rows are the retained eigenvectors of the generalized eigenproblem above (excluding \(\mathbf{y}_0=\mathbf{1}\)). The optimization becomes
+\begin{equation}
+	Y_{opt}=\operatorname*{arg\,min}\limits_{\substack{Y\\YDY^{\operatorname{T}}=I_m\\YD\mathbf{1}=0}} \operatorname{tr}{\left(YLY^{\operatorname{T}}\right)}.
+\end{equation}
+The constraints remove the arbitrary scaling and exclude the trivial constant direction \(\mathbf{1}\). The rows of \(Y_{opt}\) are \(D\)-orthonormal and span a non-degenerate \(m\)-dimensional embedding; they correspond to the \(m\) smallest nonzero eigenvalues.

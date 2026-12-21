@@ -7,7 +7,7 @@ Independent component analysis (ICA) is a special case of blind source separatio
 ICA is built based on three assumptions. 
 \begin{enumerate}
 	\item \textbf{Independence}: The source signals are independent of each other.
-	\item \textbf{Non-Gaussianity}: The mixed signals are Gaussian, but the values in each source signal have non-Gaussian distributions.
+	\item \textbf{Non-Gaussianity}: The independent source signals are typically non-Gaussian, and at most one source can be Gaussian. Their mixtures are typically closer to Gaussian by the central limit theorem.
 	\item \textbf{Complexity}: Mixed signals are more complex than source signals. 
 \end{enumerate}
 
@@ -75,9 +75,9 @@ where $p_y(y^i)$ is the probability of the event $y^i,\, i=1,\dots, N$. The nege
 \begin{equation}
 	J(y)\approx \sum_{i=1}^p k_i\left({\operatorname{E}}\left[G_i(y)\right]-{\operatorname{E}}\left[G_i(v)\right]\right)^2,
 \end{equation} 
-where $k_i$ are some positive constants, $v$ indicates a Gaussian variable with zero mean and unit variance, $G_i$ represent some quadratic function. The function $G$ has different choices such as
+where $k_i$ are some positive constants, $v$ indicates a Gaussian variable with zero mean and unit variance, $G_i$ represent some non-quadratic function. The function $G$ has different choices such as
 \begin{equation}
-	G_1(y)=\frac{1}{a}\log\cosh (a_1y) \quad G_2(y)=-\exp(-y^2/2),
+	G_1(y)=\frac{1}{a_1}\log\cosh (a_1y) \quad G_2(y)=-\exp(-y^2/2),
 \end{equation}
 where $1\leq a_1 \leq 2$.
 

@@ -51,24 +51,46 @@ Using the error propagation law of uncorrelated variables ($covar(x_1,x_2)=0$),\
 	\delta^2\left[y(x_{1},x_{2})\right]=\left(\frac{\partial y}{\partial x_{1}}\right)^{2}\delta^2(x_{1})+\left(\frac{\partial y}{\partial x_{2}}\right)^{2}\delta^2(x_{2}).
 \end{equation}
 
-Thus we have the variance of $\Delta A$
-\begin{eqnarray}
-	\delta^2(\Delta A) & = & \left(\frac{\partial\Delta A}{\partial Q_{0}}\right)^{2}\delta^2Q_0+\left(\frac{\partial\Delta A}{\partial Q_{1}}\right)^{2}\delta^2Q_1\notag\\
-	& = & \left(\frac{1}{Q_{0}}\right)^{2}\delta^2Q_0+\left(-\frac{1}{Q_{1}}\right)^{2}\delta^2Q_1\notag\\
-	& = & \left(\frac{1}{Q_{0}}\right)^{2}\delta^2Q_0+\left(\frac{1}{Q_{1}}\right)^{2}\delta^2Q_1.
-\end{eqnarray}
-
-With the definition of variance $\delta^2X=\left\langle X^{2}\right\rangle -\left\langle X\right\rangle ^{2}$,
-we have 
-\begin{eqnarray}
-	\delta^2Q_0 & = & \delta^2\left\langle W\exp{(-U_{0})}\right\rangle_{1}\notag\\
-	& = & \delta^2\left(\frac{1}{n_1}\sum_{i=1}^{n_1}W_{i}\exp{\left(-U_{0}(i)\right)}\right)\notag\\
-	& = & \sum_{i=1}^{n_{1}}\left(\frac{1}{n_{1}}\right)^{2}\delta^2\left(W_{i}\exp{\left(-U_{0}(i)\right)}\right)\notag\\
-	& = & \frac{1}{n_{1}}\delta^2\left(W_{i}\exp{\left(-U_{0}(i)\right)}\right)\notag\\
-	& = & \frac{1}{n_{1}}\left\{ \left< \left[W\exp{(-U_{0})}\right]^{2}\right>_{1}-\left[\left< W\exp{(-U_{0})}\right>_{1}\right]^{2}\right\}\notag\\
-	& = & \frac{1}{n_{1}}\left\{ \left< W^{2}\exp{(-2U_{0})}\right>_{1}-\left[\left< W\exp{(-U_{0})}\right>_{1}\right]^{2}\right\},
-\end{eqnarray}
-which shows that the variance of the mean of the samples equals to the variance of the samples divided by the number of samples.
+For later use, define
+\begin{equation*}
+	X=\left\langle W\exp{(-U_0)}\right\rangle_{1},\qquad
+	Y=\left\langle W\exp{(-U_1)}\right\rangle_{0},
+\end{equation*}
+so that \(\Delta A=\ln(Q_0/Q_1)=\ln(X/Y)\). The corresponding sample estimates are
+\begin{align*}
+	\hat X&=\frac{1}{n_1}\sum_{i=1}^{n_1}W(\mathbf{q}_i^{(1)})\exp\left[-U_0(\mathbf{q}_i^{(1)})\right],\\
+	\hat Y&=\frac{1}{n_0}\sum_{j=1}^{n_0}W(\mathbf{q}_j^{(0)})\exp\left[-U_1(\mathbf{q}_j^{(0)})\right],
+\end{align*}
+where the superscripts \((1)\) and \((0)\) denote the ensemble from which the configurations are sampled, and
+\begin{equation*}
+	\Delta A_{est}=\ln(\hat X/\hat Y).
+\end{equation*}
+Here the true \(Q_0,Q_1\) are constants, and the random quantities are the sample means \(\hat X,\hat Y\). Applying the error propagation law above and treating \(\hat X,\hat Y\) as the random estimates with large-sample limits \(X,Y\), we obtain
+\begin{equation*}
+	\delta^2(\Delta A_{est})\approx
+	\left(\frac{1}{X}\right)^2\delta^2\hat X
+	+\left(-\frac{1}{Y}\right)^2\delta^2\hat Y
+	=\frac{\delta^2\hat X}{X^2}+\frac{\delta^2\hat Y}{Y^2}.
+\end{equation*}
+With the variance definition \(\delta^2A=\left\langle A^2\right\rangle-\left\langle A\right\rangle^2\), independence of the samples implies that the variance of a sample mean equals the single-sample variance divided by the number of samples. Hence
+\begin{align*}
+	\delta^2\hat X
+	&=\frac{1}{n_1}\left\{\left\langle W^2\exp{(-2U_0)}\right\rangle_{1}
+	-\left[\left\langle W\exp{(-U_0)}\right\rangle_{1}\right]^2\right\}\\
+	&=\frac{1}{n_1}\left\{\left\langle W^2\exp{(-2U_0)}\right\rangle_{1}-X^2\right\},\\
+	\delta^2\hat Y
+	&=\frac{1}{n_0}\left\{\left\langle W^2\exp{(-2U_1)}\right\rangle_{0}
+	-\left[\left\langle W\exp{(-U_1)}\right\rangle_{0}\right]^2\right\}\\
+	&=\frac{1}{n_0}\left\{\left\langle W^2\exp{(-2U_1)}\right\rangle_{0}-Y^2\right\}.
+\end{align*}
+Substituting these expressions into the error-propagation formula gives
+\begin{equation*}
+	\delta^2(\Delta A_{est})\approx
+	\frac{\langle W^2\exp{(-2U_1)}\rangle_{0}}{n_0Y^2}
+	+\frac{\langle W^2\exp{(-2U_0)}\rangle_{1}}{n_1X^2}
+	-\frac{1}{n_0}-\frac{1}{n_1},
+\end{equation*}
+which reproduces the first line of Eq.~\ref{eq:FEM:BAR:expectation}.
 
 With sufficiently large sample sizes, the error of this estimate will
 be nearly Gaussian, and its expected square is exactly the variance
@@ -115,14 +137,14 @@ in which $\rho_i=\exp{(-U_i)}/Q_i$ is the probability.
 
 It is worth emphasizing that Bennett acceptance ratio is asymptotically unbiased, and no other asymptotically unbiased estimator has lower asymptotic mean-squared error. However, it is not clear whether its behavior is always better than other estimators with finite sample sizes.
 
-Shirts et al showed that BAR can be interpreted in terms of the maximum likelihood estimate of the free energy difference given a set of work values in the forward and reverse directions.\cite{ShirtsPRL2003} Starting from (refer to Appendix~\ref{chapter:Appendix:DeltaUDistributions} for the proof)
+Shirts et al showed that BAR can be interpreted in terms of the maximum likelihood estimate of the free energy difference given a set of work values in the forward and reverse directions.\cite{ShirtsPRL2003} Starting from (refer to Appendix~\ref{chapter:Appendix:DeltaUDistributions} for the proof), with $\beta$ being absorbed,
 \begin{equation}
-	\ln\left[\frac{P(W|F)}{P(-W|R)}\right]=\beta (W-\Delta F),
+	\ln\left[\frac{P(W|F)}{P(-W|R)}\right]=W-\Delta F,
 	\label{eq:FEM:BAR:distributionratio}
 \end{equation}
 where $P(W|F)$ ($P(W|R)$) is probability distribution for the work from the two states in the forward (reverse) direction, which can also be thought as the conditional probability of a work value given that it is a forward (reverse) measurement. To simplify the notation, the work $W$ from the reverse direction will be replaced by $-W$. Using the fact that $P(F|W)+P(R|W)=1$, the ratio can be rewritten as
 \begin{equation}
-	\frac{P(W|F)}{P(R|R)}=\frac{P(F|W)P(R)}{P(R|W)P(F)}=\frac{P(F|W)}{1-P(F|W)}\frac{P(R)}{P(F)}.
+	\frac{P(W|F)}{P(W|R)}=\frac{P(F|W)P(R)}{P(R|W)P(F)}=\frac{P(F|W)}{1-P(F|W)}\frac{P(R)}{P(F)}.
 \end{equation}
 It can be realized that $P(R)/P(F)=n_R/n_F$, where $n_F$ ($n_R$) is the number of forward (reverse) measurement. Defining $M=\ln{n_F/n_R}$, Eq.~\ref{eq:FEM:BAR:distributionratio} can be rewritten as
 \begin{equation}
@@ -130,8 +152,8 @@ It can be realized that $P(R)/P(F)=n_R/n_F$, where $n_F$ ($n_R$) is the number o
 \end{equation}
 which leads to
 \begin{align}
-	P(F|W_i)=&\frac{1}{1+\exp[-(M-W_i-\Delta F)]},\\
-	P(R|W_i)=&\frac{1}{1+\exp[M-W_i-\Delta F]}
+	P(F|W_i)=&\frac{1}{1+\exp[-(M+W_i-\Delta F)]},\\
+	P(R|W_i)=&\frac{1}{1+\exp[M+W_i-\Delta F]}
 \end{align}
 for a single work measurement $W_i$, given a value of the free energy difference $\Delta F$.
 

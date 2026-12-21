@@ -77,17 +77,33 @@ the Euclidean distance between two mapped points, $y_i$ and $y_j$, is
 	                        =&\sum_k |P_{ik}^t-P_{jk}^t|^2\notag\\
 	                        =&D_t(x_i,x_j)^2.
 \end{align}
-However, this is not a good mapping for dimension reduction, and we must transform this mapping into a new coordinate system. As said above, $P$ is non-symmetric. Let its left and right eigenvectors be $\left\{e_k\right\}$ and $\left\{v_k\right\}$ and the eigenvalues $\left\{\lambda_k\right\}$. The eigen decomposition
+However, this is not a good mapping for dimension reduction, and we must transform this mapping into a new coordinate system. As said above, \(P\) is non-symmetric. Let its right and left eigenvectors be \(\left\{\mathbf{v}_k\right\}\) and \(\left\{\mathbf{e}_k\right\}\), respectively, with eigenvalues \(\left\{\lambda_k\right\}\), so that
 \begin{equation}
-	P=\sum_k\lambda_kv_ke_k^{\operatorname{T}}
+	P\mathbf{v}_k=\lambda_k\mathbf{v}_k,\qquad
+	P^{\operatorname{T}}\mathbf{e}_k=\lambda_k\mathbf{e}_k,\qquad
+	\mathbf{e}_k^{\operatorname{T}}\mathbf{v}_l=\delta_{kl}.
 \end{equation}
-indicates that each row of the diffusion matrix $P$ can be expressed in terms of a new basis $\left\{e_k\right\}$, the left eigenvectors of $P$. In this new coordinate system, each row of $P$ is represented by a point
+The eigen decomposition
 \begin{equation}
-	y_i^\prime=\begin{bmatrix}
-		\lambda_1^t\phi_1(i) \\
-		\lambda_2^t\phi_2(i) \\
+	P=\sum_{k=1}^{N}\lambda_k\mathbf{v}_k\mathbf{e}_k^{\operatorname{T}}
+\end{equation}
+then gives
+\begin{equation}
+	P^t_{i\bullet}=\sum_{k=1}^{N}\lambda_k^t v_k(i)\mathbf{e}_k^{\operatorname{T}},
+\end{equation}
+where \(v_k(i)\) is the \(i\)th component of \(\mathbf{v}_k\). Collecting the expansion coefficients into
+\begin{equation}
+	\mathbf{z}_i=\begin{bmatrix}
+		\lambda_1^t v_1(i) \\
+		\lambda_2^t v_2(i) \\
 		\vdots \\
-		\lambda_n^t\phi_n(i)
+		\lambda_N^t v_N(i)
 	\end{bmatrix},
 \end{equation}
-where $\phi_k(s)$ indicates the $s$th element of the $k$th eigenvector of $P$. The Euclidean distance between mapped points $y_i^\prime$ and $y_j^\prime$ is the diffusion distance. In most cases, $\lambda_k$ decays very fast. Therefore, dimension reduction can be achieved by retaining the $m$ dimensions associated with the dominant eigenvectors.
+the diffusion distance becomes
+\begin{equation}
+	D_t(i,j)^2=\lVert P^t_{i\bullet}-P^t_{j\bullet}\rVert_E^2
+	=(\mathbf{z}_i-\mathbf{z}_j)^{\operatorname{T}}\mathbf{G}(\mathbf{z}_i-\mathbf{z}_j),
+	\qquad G_{kl}=\mathbf{e}_k^{\operatorname{T}}\mathbf{e}_l.
+\end{equation}
+In general, \(\mathbf{G}\) is not the identity matrix because the left eigenvectors of a non-symmetric matrix need not be orthogonal. Therefore, \(D_t(i,j)\) is generally not the ordinary Euclidean distance between \(\mathbf{z}_i\) and \(\mathbf{z}_j\). If an ordinary Euclidean representation is desired, one can use the transformed coordinates \(\mathbf{G}^{1/2}\mathbf{z}_i\), since \(\mathbf{G}\) is symmetric positive semidefinite. In most cases, \(\lambda_k\) decays very fast. Therefore, dimension reduction can be achieved by retaining the \(m\) dimensions associated with the dominant eigenvectors, i.e. truncating \(\mathbf{z}_i\) and \(\mathbf{G}\) to the first \(m\) modes.

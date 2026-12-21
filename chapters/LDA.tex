@@ -37,44 +37,49 @@ In the projected space,
 	(\mathbf{m}_j-\mathbf{m})(\mathbf{m}_j-\mathbf{m})^{\operatorname{T}}=\mathbf{W}^{\operatorname{T}}\mathbf{S}_{Bj}\mathbf{W}.
 \end{equation}
 
-The within-class variance represents the difference between the mean and the samples within each class. The within-class variance (scatter) of each class $\mathbf{S}_{Wj}$ is calculated as
+The within-class variance represents the difference between the mean and the samples within each class. In the input space, the within-class variance (scatter) of class \(j\) is
+\begin{equation}
+	\mathbf{S}_{Wj}=\sum_{\mathbf{x}_i\in \boldsymbol{\omega_j}}
+	\left(\mathbf{x}_i-\boldsymbol{\mu}_j\right)
+	\left(\mathbf{x}_i-\boldsymbol{\mu}_j\right)^{\operatorname{T}},
+\end{equation}
+and the total within-class scatter is \(\mathbf{S}_W=\sum_{j=1}^C\mathbf{S}_{Wj}\). In the projected space,
 \begin{align}
-	\sum_{j=1}^C\sum_{\mathbf{x}_i\in \boldsymbol{\omega_j}}&\left(\mathbf{x}_i-\mathbf{m}_j\right)\left(\mathbf{x}_i-\mathbf{m}_j\right)^{\operatorname{T}}\notag\\
+	\sum_{j=1}^C\sum_{\mathbf{x}_i\in \boldsymbol{\omega_j}}&
+	\left(\mathbf{W}^{\operatorname{T}}\mathbf{x}_i-\mathbf{m}_j\right)
+	\left(\mathbf{W}^{\operatorname{T}}\mathbf{x}_i-\mathbf{m}_j\right)^{\operatorname{T}}\notag\\
 	=&\sum_{j=1}^C\sum_{\mathbf{x}_i\in \boldsymbol{\omega_j}} \left(\mathbf{W}^{\operatorname{T}}\mathbf{x}_i-\mathbf{W}^{\operatorname{T}}\boldsymbol{\mu}_j\right)\left(\mathbf{W}^{\operatorname{T}}\mathbf{x}_i-\mathbf{W}^{\operatorname{T}}\boldsymbol{\mu}_j\right)^{\operatorname{T}}\notag\\
 	=&\sum_{j=1}^C\sum_{\mathbf{x}_i\in \boldsymbol{\omega_j}} \mathbf{W}^{\operatorname{T}}\left(\mathbf{x}_i-\boldsymbol{\mu}_j\right)\left(\mathbf{x}_i-\boldsymbol{\mu}_j\right)^{\operatorname{T}}\mathbf{W}\notag\\
 	=&\sum_{j=1}^C\mathbf{W}^{\operatorname{T}}\mathbf{S}_{Wj}\mathbf{W}\notag\\
 	=&\mathbf{W}^{\operatorname{T}}\mathbf{S}_{W}\mathbf{W}
 \end{align}
 
-The transformation matrix $\mathbf{W}$ can be calculated by maximizing the ratio of the determinant of $\mathbf{S}_B$ to the determinant of $\mathbf{S}_W$ in the projected space (known as Fishers criterion) 
+The transformation matrix $\mathbf{W}\in\mathbb{R}^{M\times d}$, where \(d\le M\) is the number of retained dimensions, can be calculated by maximizing the ratio of the determinant of $\mathbf{S}_B$ to the determinant of $\mathbf{S}_W$ in the projected space (known as Fisher's criterion)
 \begin{equation}
 	\operatorname*{arg\,max}\limits_{\substack{\mathbf{W}}}\frac{|\mathbf{W}^{\operatorname{T}}\mathbf{S}_B\mathbf{W}|}{|\mathbf{W}^{\operatorname{T}}\mathbf{S}_W\mathbf{W}|}.
 \end{equation}
-Note that the determinant of the co-variance matrix tells us how much variance a class has, and it has the same value under any ortho-normal projection. So Fishers criterion tries to find the projection that maximizes the variance of the class means and minimzses the variance of the individual classes.
+Note that the determinant of a covariance (scatter) matrix \(\mathbf{S}\) measures the generalized variance in the space on which it is defined. It is invariant under a full-dimensional orthogonal transformation, but under a lower-dimensional projection \(\mathbf{W}^{\operatorname{T}}\mathbf{S}\mathbf{W}\) it is the generalized variance in the projected subspace and generally depends on the chosen subspace. Thus, Fisher's criterion seeks a projection that maximizes the separation of the projected class means relative to the within-class scatter, while keeping the projected within-class scatter small. In the matrix derivation below we use the whitened trace form of the criterion. When there is an eigenvalue gap between the retained and discarded modes, the determinant and trace forms select the same leading generalized eigenspace. If the eigenvalue at the truncation boundary is repeated, different optimal \(d\)-dimensional subspaces may be selected.
 
-This optimization problem can have infinitely number of solutions with the same objective function value, due that for a solution $\mathbf{W}$ all the vectors $c\cdot\mathbf{W}$ give exactly the same value for the objective function. Without loss of generality, the constraint
+Assuming \(\mathbf{S}_W\) is positive definite, we directly consider the alternative whitened trace formulation. This is a separate criterion, not a consequence of scalar rescaling (the trace objective scales as \(c^2\) under \(\mathbf{W}\mapsto c\mathbf{W}\)). When there is an eigenvalue gap at the truncation boundary, it yields the same leading generalized eigenspace as the determinant criterion; when this gap vanishes, different optimal \(d\)-dimensional subspaces may be chosen, rather than merely different bases of one fixed tied subspace:
 \begin{equation}
-	\mathbf{W}^{\operatorname{T}}\mathbf{S}_W\mathbf{W}=1
-\end{equation}
-can be applied. Then the problem becomes
-\begin{equation}
-	\operatorname*{arg\,max}\limits_{\substack{\mathbf{W}}}\mathbf{W}^{\operatorname{T}}\mathbf{S}_B\mathbf{W}
+	\operatorname*{arg\,max}\limits_{\substack{\mathbf{W}}}\operatorname{tr}\left(\mathbf{W}^{\operatorname{T}}\mathbf{S}_B\mathbf{W}\right)
 \end{equation}
 $\text{s.t.}$
 \begin{equation}
-	\mathbf{W}^{\operatorname{T}}\mathbf{S}_W\mathbf{W}=1.
+	\mathbf{W}^{\operatorname{T}}\mathbf{S}_W\mathbf{W}=\mathbf{I}_d.
 \end{equation}
 
 The Lagrangian for this optimization is
 \begin{equation}
-	\mathcal{L}_{LDA}=\mathbf{W}^{\operatorname{T}}\mathbf{S}_B\mathbf{W}-\lambda(\mathbf{W}^{\operatorname{T}}\mathbf{S}_W\mathbf{W}-1).
+	\mathcal{L}_{LDA}=\operatorname{tr}\left(\mathbf{W}^{\operatorname{T}}\mathbf{S}_B\mathbf{W}\right)-\operatorname{tr}\left[\Lambda\left(\mathbf{W}^{\operatorname{T}}\mathbf{S}_W\mathbf{W}-\mathbf{I}_d\right)\right].
 \end{equation}
-Minimizing  $\mathcal{L}_{LDA}$ with respect to $\mathbf{W}$ leads to
+The first-order condition for this constrained maximization, \(\partial\mathcal{L}_{LDA}/\partial\mathbf{W}=0\), leads to
 \begin{equation}
 	\mathbf{S}_B \mathbf{W}=\mathbf{S}_W \mathbf{W}\Lambda.
 \end{equation}
+where \(\Lambda=\Lambda^{\operatorname{T}}\) is the symmetric matrix of Lagrange multipliers.
 Multiplying on both sides by the inverse of $\mathbf{S}_W$ (if $\mathbf{S}_W$ is a non-singular), it becomes
 \begin{align}
 	{\mathbf{S}_W}^{-1}\mathbf{S_B} \mathbf{W}=\mathbf{W}\Lambda.
 \end{align}
-Then the Fisher’s criterion is maximized when the projection matrix $\mathbf{W}$ is composed of the eigenvectors of ${\mathbf{S}_W}^{-1}\mathbf{S_B}$, and $\Lambda$ are the associated eigenvalues. Notice that there will be at most $C-1$ eigenvectors with non-zero real corresponding eigenvalues. Each eigenvectors represents one axis of the LDA space, and the corresponding eigenvalues represents the discriminatory ability between different classes. Thus, the eigenvectors with the $k$ highest eigenvalues are used to construct a lower dimensional space.
+Then the Fisher’s criterion is maximized when the projection matrix $\mathbf{W}$ is composed of the eigenvectors of ${\mathbf{S}_W}^{-1}\mathbf{S_B}$, and $\Lambda$ are the associated eigenvalues. Notice that there will be at most $C-1$ eigenvectors with non-zero real corresponding eigenvalues. Each eigenvectors represents one axis of the LDA space, and the corresponding eigenvalues represents the discriminatory ability between different classes. Thus, the eigenvectors with the $d$ highest eigenvalues are used to construct a lower dimensional space.

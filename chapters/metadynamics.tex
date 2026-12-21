@@ -31,9 +31,9 @@ Imaging you were standing in a valley and were surrounded by high mountains. In 
 
 The above texts are merely an informal explanation of metadynamics. Formally, metadynamics belongs to a class of methods in which sampling is facilitated by introducing additional bias potential to pre-selected degrees of freedom, which are often referred as collective variables (CVs). In metadynamics, the bias potential added to the Hamiltonian of the system is history-dependent, and is often written as a sum of Gaussians deposited during the simulation as
 \begin{equation}
-   V_G(\mathbf{s},t) = \int\limits_0^t\diff t^\prime\, \omega\exp{\left(-\sum\limits_{i=1}^{d}\frac{\left[\mathbf{s}_i(R)-\mathbf{s}_i(R(t^\prime))\right]^2}{2\sigma_i^2}\right)}
+   V_G(\mathbf{s},t) = \int\limits_0^t\diff t^\prime\, \omega\exp{\left(-\sum\limits_{i=1}^{d}\frac{\left[s_i-s_i(\mathbf{R}(t^\prime))\right]^2}{2\sigma_i^2}\right)}
 \end{equation}
-on a collective variable $\mathbf{s}$ in $d$-dimension. $\sigma$ and $\omega$ are two parameters tuning the shape of the Gaussians, which can be time-dependent. Asymptotically, 
+on a collective variable $\mathbf{s}$ in $d$-dimension. $\sigma$ and $\omega$ are two parameters tuning the shape of the Gaussian hills, which can be time-dependent. Asymptotically, 
 \begin{equation}
    V_G(\mathbf{s},t\rightarrow \infty) = -F(\mathbf{s})+C.
 \end{equation}
@@ -76,7 +76,7 @@ with $||\mathbf{s}-\mathbf{s}^\prime||^2$ being a distance metric such as
 \end{equation}
 $\Sigma_{i,j}^{-1}$ is the inverse of the covariance matrix $\Sigma_{i,j}$, and the latter is normally diagonal $\Sigma_{i,j}=\delta_{i,j}\sigma_i^2$. $W$ is the height of the Gaussian. $G(\mathbf{s},\mathbf{s}_n)$ is the biasing kernel centered on the current CV value $\mathbf{s}_n$ and is scaled by $\exp{\left[-\frac{1}{\gamma-1}\beta V_{n-1}(\mathbf{s}_n)\right]}$ when being accumulated. The scaling factor itself decreases as $1/n$, therefore the change of the biasing potential becomes smaller as the metadynamics simulation progresses.\cite{BarducciPRL2008,DamaPRL2014}
 
-Practically, the update of the biasing potential is performed every $N_G$ steps. Between any two adjacent updates, the system evolves under the action of the biasing potential $V_n(\mathbf{s}(\mathbf{R}))$. After the $n$th update, the biasing potential is
+Practically, the update of the biasing potential is performed every $N_G$ steps. Let $\Delta t$ be the MD time step and $\tau_G=N_G\Delta t$ be the physical time between two consecutive hill updates; the $n$th update then occurs at $t_n=n\tau_G$. Between any two adjacent updates, the system evolves under the action of the biasing potential $V_n(\mathbf{s}(\mathbf{R}))$. After the $n$th update, the biasing potential is
 \begin{equation}
     V(\mathbf{s},t)=\sum_{k=1}^n W\exp{\left(-||\mathbf{s}-\mathbf{s}_k||^2\right)}\exp{\left[-\frac{1}{\gamma-1}\beta V_{k-1}(\mathbf{s}_k)\right]}.
 \end{equation}
@@ -84,45 +84,64 @@ The factor $(\gamma-1)\beta^{-1}$ is sometimes referred to as $k_B\Delta T$, or 
 
 The remarkable feature of this stochastic update of the biasing potential is that the evolution of the bias can be described asymptotically by an ordinary differential equation (ODE)\cite{DamaPRL2014,TiwaryJCP2015}
 \begin{equation}
-    \frac{\diff V(\mathbf{s},t)}{\diff t}=\int \diff \mathbf{s}^\prime\, G(\mathbf{s},\mathbf{s}^\prime)\exp{\left[-\frac{1}{\gamma-1}\beta V(\mathbf{s}^\prime,t)\right]}P_V(\mathbf{s}^\prime,t),
+    \frac{\diff V(\mathbf{s},t)}{\diff t}=\frac{1}{\tau_G}\int \diff \mathbf{s}^\prime\, G(\mathbf{s},\mathbf{s}^\prime)\exp{\left[-\frac{1}{\gamma-1}\beta V(\mathbf{s}^\prime,t)\right]}P_V(\mathbf{s}^\prime,t),
 \end{equation}
 where
 \begin{equation}
     P_V(\mathbf{s},t)=\frac{e^{-\beta[F(\mathbf{s})+V(\mathbf{s},t)]}}{\displaystyle\int \diff \mathbf{s}^\prime\, e^{-\beta[F(\mathbf{s}^\prime)+V(\mathbf{s}^\prime,t)]}}.
 \end{equation}
-For any $G(\mathbf{s},\mathbf{s}^\prime)$, this ODE has the asymptotic solution
+Consider a translation-invariant kernel $G(\mathbf{s},\mathbf{s}^\prime)=K(\mathbf{s}-\mathbf{s}^\prime)$. If its total weight $\int \diff \mathbf{s}^\prime\,G(\mathbf{s},\mathbf{s}^\prime)$ is finite and independent of $\mathbf{s}$ (as for the Gaussian kernel above on the full CV space, or after periodic wrapping on a periodic domain), this ODE has the asymptotic solution
 \begin{equation}
-    V(\mathbf{s},t)=-\left(1-\frac{1}{\gamma}\right)F(\mathbf{s})+c(t),
+    V(\mathbf{s},t)=-\left(1-\frac{1}{\gamma}\right)F(\mathbf{s})+c_{\rm bias}(t),
+    \label{eq:ES:metadynamics:biasAsymptotic}
 \end{equation}
-where
+where $c_{\rm bias}(t)$ is independent of $\mathbf{s}$; an overall constant normalization of $G$ can be absorbed into $c_{\rm bias}$. For later use, define the reweighting constant
 \begin{equation}
-    c(t)=-\frac{1}{\beta}\log{\frac{\displaystyle\int \diff \mathbf{s}\, e^{-\beta \left[F(\mathbf{s})+V(\mathbf{s},t)\right]}}{\displaystyle\int \diff \mathbf{s}\, e^{-\beta F(\mathbf{s})}}}=-\frac{1}{\beta}\log{\frac{\int \diff \mathbf{s}P(\mathbf{s})e^{-\beta V(\mathbf{s},t)}}{\int \diff \mathbf{s}P(\mathbf{s})}}
+    c_{\rm rew}(t)=-\frac{1}{\beta}\log{\frac{\displaystyle\int \diff \mathbf{s}\, e^{-\beta \left[F(\mathbf{s})+V(\mathbf{s},t)\right]}}{\displaystyle\int \diff \mathbf{s}\, e^{-\beta F(\mathbf{s})}}}=-\frac{1}{\beta}\log{\frac{\int \diff \mathbf{s}P(\mathbf{s})e^{-\beta V(\mathbf{s},t)}}{\int \diff \mathbf{s}P(\mathbf{s})}},
     \label{Eq:ES:metadynamics:c}
 \end{equation}
-is independent of $\mathbf{s}$. Metadynamics thus converges to the desired result. Two interesting consequences arise.
+which is independent of $\mathbf{s}$. Here $Z_V=\int \diff \mathbf{s}\,e^{-\beta[F(\mathbf{s})+V(\mathbf{s},t)]}$, and
+\[
+Z_0=\int \diff \mathbf{s}\,e^{-\beta F(\mathbf{s})},\qquad
+Z_{1/\gamma}=\int \diff \mathbf{s}\,e^{-\beta F(\mathbf{s})/\gamma}.
+\]
+If the asymptotic bias in Eq.~\ref{eq:ES:metadynamics:biasAsymptotic} is written as $V(\mathbf{s},t)=-\left(1-\frac{1}{\gamma}\right)F(\mathbf{s})+c_{\rm bias}(t)$, then $F(\mathbf{s})+V(\mathbf{s},t)=F(\mathbf{s})/\gamma+c_{\rm bias}(t)$ and hence $Z_V=e^{-\beta c_{\rm bias}(t)}Z_{1/\gamma}$. Therefore
+\[
+c_{\rm bias}(t)=c_{\rm rew}(t)+\frac{1}{\beta}\log{\frac{Z_{1/\gamma}}{Z_0}}.
+\]
+The constants $c_{\rm bias}$ and $c_{\rm rew}$ are thus generally different; they coincide only when $Z_0=Z_{1/\gamma}$, which may be achieved by a suitable choice of the additive zero of $F$. Metadynamics thus converges to the desired result. Two interesting consequences arise.
 
 First, it can be shown that, by taking the assumption of quasi-equilibrium, a time-dependent estimator for $F(\mathbf{s})$ is given by\cite{TiwaryJPCB2015}
 \begin{equation}
     F(\mathbf{s})=-\left(\frac{\gamma}{\gamma -1}\right)V(\mathbf{s},t)+\frac{1}{\beta}\log{\int \diff \mathbf{s}\, \exp{\left[\frac{\gamma}{\gamma-1}\beta V(\mathbf{s},t)\right]}}.
     \label{eq:ES:metadynamics:FsFromBiasedPotential}
 \end{equation}
+This estimator determines $F(\mathbf{s})$ up to an additive constant; the expression above corresponds to the convention $\int \diff \mathbf{s}\,e^{-\beta F(\mathbf{s})}=1$.
 Taking this equation into Eq.~\ref{Eq:ES:metadynamics:c}, one obtains
 \begin{equation}
-    c(t)=\frac{1}{\beta}\log{\frac{\displaystyle\int \diff \mathbf{s}\,\exp{\left[\frac{\gamma}{\gamma-1}\beta V(\mathbf{s},t)\right]}}{\displaystyle\int \diff \mathbf{s}\,\exp{\left[\frac{1}{\gamma-1}\beta V(\mathbf{s},t)\right]}}}.
+    c_{\rm rew}(t)=\frac{1}{\beta}\log{\frac{\displaystyle\int \diff \mathbf{s}\,\exp{\left[\frac{\gamma}{\gamma-1}\beta V(\mathbf{s},t)\right]}}{\displaystyle\int \diff \mathbf{s}\,\exp{\left[\frac{1}{\gamma-1}\beta V(\mathbf{s},t)\right]}}}.
 \end{equation}
-For a brief discussion on the calculations of $c(t)$, please refer to Ref.~\cite{GibertiJCTC2020}.
+For a brief discussion on the calculations of $c_{\rm rew}(t)$, please refer to Ref.~\cite{GibertiJCTC2020}.
 
 Second, it offers a practical way of calculating the expectation value of any $\mathbf{R}$-dependent function $O(\mathbf{R})$ as the simulation proceeds. The idea is that at time $t$ the biased probability distribution for $\mathbf{R}$ is given by
 \begin{align}
     P_V{(\mathbf{R},t)}=&\frac{e^{-\beta\left[U(\mathbf{R})+V(\mathbf{s}(\mathbf{R}),t)\right]}}{\int \diff \mathbf{R}^\prime\, e^{-\beta\left[U(\mathbf{R}^\prime)+V(\mathbf{s}(\mathbf{R}^\prime),t)\right]}}\notag\\
-                       =&\frac{e^{-\beta U(\mathbf{R})}e^{-\beta V(\mathbf{s}(\mathbf{R}),t)}\int e^{-\beta U(\mathbf{R^\prime})}\diff \mathbf{R}^\prime}{\int e^{-\beta U(\mathbf{R^\prime})}\diff \mathbf{R}^\prime \int e^{-\beta \left[U(\mathbf{R}^\prime)+V(\mathbf{s}(\mathbf{R}),t)\right]}\diff \mathbf{R}^\prime}\notag\\
-                       =&P(\mathbf{R})\frac{e^{-\beta V(\mathbf{s}(\mathbf{R}),t)}\iint e^{-\beta U(\mathbf{R^\prime})}\delta (\mathbf{s}(\mathbf{R})-s)\diff \mathbf{R}^\prime \diff \mathbf{s}}{\iint e^{-\beta \left[U(\mathbf{R}^\prime)+V(\mathbf{s}(\mathbf{R}),t)\right]}\delta (\mathbf{s}(\mathbf{R})-s)\diff \mathbf{R}^\prime \diff \mathbf{s}}\notag\\
+                       =&\frac{e^{-\beta U(\mathbf{R})}e^{-\beta V(\mathbf{s}(\mathbf{R}),t)}\int e^{-\beta U(\mathbf{R^\prime})}\diff \mathbf{R}^\prime}{\int e^{-\beta U(\mathbf{R^\prime})}\diff \mathbf{R}^\prime \int e^{-\beta \left[U(\mathbf{R}^\prime)+V(\mathbf{s}(\mathbf{R}^\prime),t)\right]}\diff \mathbf{R}^\prime}\notag\\
+                       =&P(\mathbf{R})\frac{e^{-\beta V(\mathbf{s}(\mathbf{R}),t)}\iint e^{-\beta U(\mathbf{R^\prime})}\delta (\mathbf{s}(\mathbf{R}^\prime)-s)\diff \mathbf{R}^\prime \diff \mathbf{s}}{\iint e^{-\beta \left[U(\mathbf{R}^\prime)+V(\mathbf{s}(\mathbf{R}^\prime),t)\right]}\delta (\mathbf{s}(\mathbf{R}^\prime)-s)\diff \mathbf{R}^\prime \diff \mathbf{s}}\notag\\
                        =&P(\mathbf{R})\frac{e^{-\beta V(\mathbf{s}(\mathbf{R}),t)}\int e^{-\beta F(\mathbf{s})}\diff \mathbf{s}}{\int e^{-\beta F(\mathbf{s})}e^{-\beta V(\mathbf{s},t)}\diff \mathbf{s}}\notag\\
-                       =&P{(\mathbf{R})}e^{-\beta\left[V(\mathbf{s}(\mathbf{R}),t)-c(t)\right]},
+                       =&P{(\mathbf{R})}e^{-\beta\left[V(\mathbf{s}(\mathbf{R}),t)-c_{\rm rew}(t)\right]},\label{eq:ES:metadynamics:PVR}
 \end{align}
-where $P{(\mathbf{R})}=\frac{e^{-\beta U(\mathbf{R})}}{\int e^{-\beta U(\mathbf{R}^\prime)}\diff \mathbf{R}^\prime}$ is the unbiased Boltzmann distribution, and $e^{\beta\left[V(\mathbf{s}(\mathbf{R}),t)-c(t)\right]}$ is the time-dependent unbiasing factor. Here, $e^{-\beta c(t)}$ serves as a normalizing factor. Straightforwardly, the average of $O(\mathbf{R})$ over the unbiased ensemble can be calculated from the metadynamics trajectory as
+where
+\[
+P{(\mathbf{R})}=\frac{e^{-\beta U(\mathbf{R})}}{\int e^{-\beta U(\mathbf{R}^\prime)}\diff \mathbf{R}^\prime}
+\]
+is the unbiased Boltzmann distribution, and $e^{\beta\left[V(\mathbf{s}(\mathbf{R}),t)-c_{\rm rew}(t)\right]}$ is the time-dependent unbiasing factor. The factor $e^{-\beta c_{\rm rew}(t)}=Z_V/Z_0$ is the constant part of this unbiasing factor; equivalently,
+\[
+\left\langle e^{\beta[V(\mathbf{s}(\mathbf{R}),t)-c_{\rm rew}(t)]}\right\rangle_V=1.
+\]
+The factor that normalizes $P(\mathbf{R})e^{-\beta V(\mathbf{s}(\mathbf{R}),t)}$ to $P_V(\mathbf{R},t)$ in Eq.~\ref{eq:ES:metadynamics:PVR} is $e^{+\beta c_{\rm rew}(t)}=Z_0/Z_V$. Straightforwardly, the average of $O(\mathbf{R})$ over the unbiased ensemble can be calculated from the metadynamics trajectory as
 \begin{equation}
-    \left<O(\mathbf{R})\right>=\left<O(\mathbf{R})e^{\beta\left[V(\mathbf{s}(\mathbf{R}),t)-c(t)\right]}\right>_V.
+    \left<O(\mathbf{R})\right>=\left<O(\mathbf{R})e^{\beta\left[V(\mathbf{s}(\mathbf{R}),t)-c_{\rm rew}(t)\right]}\right>_V.
     \label{eq:ES:metadynamics:reweighting}
 \end{equation}
 This reweighting can be used to obtain the FES for some set of CVs $\mathbf{s}^\prime$ either biased or unbiased by setting $O(\mathbf{R})=\delta[\mathbf{s}^\prime-\mathbf{s}^\prime(\mathbf{R})]$. It is also useful if one chooses $\mathbf{s}^\prime$ as the biased degree of freedom $\mathbf{s}$ and obtain the FES. Disagreement between the FESs obtained directly from the bias potential (Eq.~\ref{eq:ES:metadynamics:FsFromBiasedPotential}) and through reweighting (Eq.~\ref{eq:ES:metadynamics:reweighting}) is a clear sign that the metadynamics simulation has not converged.
